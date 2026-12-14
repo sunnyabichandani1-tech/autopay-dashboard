@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AutoPay on eCAF dashboard</title>
+<style>
+:root{--ink:#1f1f1f;--sub:#5f5f5f;--mute:#8a8a8a;--line:#d9d9d9;--hair:#ececec;--bg:#f4f4f4;--card:#ffffff;
+--G:#9FE1CB;--A:#FAC775;--R:#F7C1C1;--B:#B5D4F4;--GR:#E5E5E5;--tg:#0F6E56;--ta:#854F0B;--tr:#A32D2D;--tb:#185FA5;--sel:#EAF3FC}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Benton Sans","Segoe UI",Arial,Helvetica,sans-serif;font-size:13px}
+.top{background:#fff;border-bottom:1px solid var(--line);padding:10px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top .logo{font-weight:700;font-size:13px;color:var(--sub);border:1px solid var(--line);border-radius:4px;padding:3px 8px}
+.top h1{font-size:18px;margin:0;font-weight:700}
+.top .tag{margin-left:auto;font-size:11px;color:var(--sub);border:1px solid var(--line);border-radius:4px;padding:3px 8px}
+.wrap{max-width:1320px;margin:0 auto;padding:14px 20px 40px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:stretch}
+.fl{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:5px 10px;min-width:150px}
+.fl.wide{min-width:300px}
+.fl label{display:block;font-size:10px;color:var(--mute)}
+select{border:0;background:transparent;font:inherit;font-size:12px;color:var(--ink);width:100%;padding:0;outline:none;cursor:pointer}
+.reset{font:inherit;font-size:12px;border:1px solid var(--line);background:#fff;border-radius:4px;padding:0 14px;cursor:pointer;color:var(--sub)}
+.reset:hover{background:#f2f2f2}
+.active{font-size:12px;color:var(--tb);margin:0 0 8px;min-height:16px}
+.def{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:8px 12px;font-size:12px;margin-bottom:6px}
+.sec{font-size:15px;font-weight:700;margin:18px 0 8px;padding-bottom:4px;border-bottom:2px solid var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:12px 14px}
+.card h3{font-size:13px;font-weight:700;margin:0}
+.ch{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.sf{border:1px solid var(--line);border-radius:4px;padding:2px 6px;font-size:11px;width:auto;color:var(--sub)}
+.note{font-size:11px;color:var(--mute);margin:8px 0 0}
+.g5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:10px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:10px}
+.kpi .l{font-size:12px;color:var(--sub);min-height:30px}
+.kpi .v{font-size:24px;font-weight:700;margin:2px 0}
+.kpi .bar{height:6px;background:var(--hair);border-radius:3px;margin:8px 0 6px}
+.kpi .bar div{height:6px;border-radius:3px}
+.kpi .d{font-size:11px}
+.kpi.main{border:2px solid var(--ink)}
+.tg{color:var(--tg)}.ta{color:var(--ta)}.tr{color:var(--tr)}.tb{color:var(--tb)}
+.hb{display:grid;grid-template-columns:170px minmax(0,1fr) 42px;gap:8px;align-items:center;margin:7px 0;font-size:12px}
+.hb .trk{height:12px;background:var(--hair);border-radius:0 3px 3px 0}
+.hb .trk div{height:12px;border-radius:0 3px 3px 0}
+.hb b{font-weight:700;text-align:right}
+.hb.hl span{font-weight:700}
+.subh{font-size:11px;font-weight:700;margin:4px 0 0}
+.cols{display:flex;align-items:flex-end;justify-content:space-around;height:130px;border-bottom:1px solid #c2c2c2;padding-top:18px}
+.cols .c{width:34px;border-radius:3px 3px 0 0;position:relative}
+.cols .c span{position:absolute;top:-17px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:700;white-space:nowrap}
+.cols .c.hl{outline:2px solid var(--ink)}
+.clab{display:flex;justify-content:space-around;font-size:11px;color:var(--sub);margin-top:4px}
+.stack{display:flex;height:28px;border-radius:3px;overflow:hidden;gap:2px;margin-bottom:10px}
+.lrow{display:flex;justify-content:space-between;font-size:12px;padding:4px 0;border-bottom:1px solid var(--hair)}
+.sq{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.rings{display:flex;justify-content:space-around;text-align:center;gap:8px}
+.rings p{margin:2px 0 0}
+.ring{flex:1;border-radius:4px;padding:4px 2px}
+.ring.hl{background:var(--sel)}
+.empty{font-size:12px;color:var(--mute);padding:20px 0;text-align:center}
+.tw{overflow-x:auto}
+table.dt{width:100%;border-collapse:collapse;table-layout:fixed;min-width:1180px}
+table.dt th,table.dt td{padding:7px 8px;text-align:right;border-bottom:1px solid var(--hair);font-size:12px;overflow:hidden;text-overflow:ellipsis}
+table.dt td{white-space:nowrap}
+table.dt th{font-weight:700;color:var(--sub);background:#fafafa;border-bottom:1px solid var(--line);cursor:pointer;user-select:none;vertical-align:bottom;line-height:1.3}
+table.dt th:first-child,table.dt td:first-child{text-align:left}
+table.dt tr.grp td{background:#f2f2f2;font-weight:700;text-align:left}
+table.dt tr.tot td{font-weight:700;border-top:1px solid var(--ink)}
+table.dt tr.na td{color:var(--mute)}
+table.dt tr.hl td{background:var(--sel)}
+.btn{font:inherit;font-size:11px;border:1px solid var(--line);background:#fff;border-radius:4px;padding:4px 10px;cursor:pointer;color:var(--sub)}
+.btn:hover{background:#f2f2f2}
+.pill{display:inline-block;min-width:44px;text-align:center;padding:1px 6px;border-radius:3px;font-weight:700}
+table.def{width:100%;border-collapse:collapse}
+table.def td,table.def th{padding:7px 8px;border-bottom:1px solid var(--hair);font-size:12px;text-align:left;vertical-align:top}
+table.def th{color:var(--sub);background:#fafafa}
+@media (max-width:1000px){.g5{grid-template-columns:repeat(3,minmax(0,1fr))}.g3,.g2{grid-template-columns:1fr}}
+@media (max-width:600px){.wrap{padding:12px 16px 30px}.g5{grid-template-columns:repeat(2,minmax(0,1fr))}.top{padding:10px 16px}.top .tag{margin-left:0}.fl,.fl.wide{min-width:0;flex:1 1 140px}.hb{grid-template-columns:120px minmax(0,1fr) 40px}}
+</style>
+</head>
+<body>
+<div class="top">
+  <span class="logo">eCAF Analytics</span>
+  <h1>AutoPay on eCAF dashboard</h1>
+  <span class="tag">Prototype · Sample data</span>
+</div>
+<div class="wrap">
+
+  <div class="filters">
+    <div class="fl"><label for="fMonth">Month</label><select id="fMonth"></select></div>
+    <div class="fl"><label for="fFleet">Fleet</label><select id="fFleet"></select></div>
+    <div class="fl"><label for="fCircle">Circle</label><select id="fCircle"></select></div>
+    <div class="fl wide"><label for="fType">Acquisition type and product</label><select id="fType"></select></div>
+    <div class="fl"><label for="fMode">QR or link</label><select id="fMode"></select></div>
+    <button class="reset" id="reset">Reset filters</button>
+  </div>
+  <p class="active" id="active"></p>
+  <div class="def"><b>Adoption</b> = acquisitions with AutoPay ÷ total acquisitions. Postpaid (Standalone) is left out, as AutoPay is not offered on it.</div>
+
+  <div class="sec">Funnel overview</div>
+  <div class="g5" id="funnel"></div>
+
+  <div class="card" style="margin-top:10px">
+    <div class="ch"><h3>Month on month AutoPay adoption on new acquisition</h3><span id="momDelta" style="font-size:12px;font-weight:700"></span></div>
+    <svg viewBox="0 0 1000 190" width="100%" role="img" aria-label="Month on month AutoPay adoption" id="mom"></svg>
+    <p class="note">Follows all filters except Month. The selected month is shown darker.</p>
+  </div>
+
+  <div class="sec">Key insights</div>
+  <div class="g3">
+    <div class="card"><div class="ch"><h3>Where we lose customers</h3></div><div id="loss"></div></div>
+    <div class="card"><div class="ch"><h3>Weekly trend</h3><span id="weekLab" style="font-size:11px;color:var(--mute)"></span></div><svg viewBox="0 0 320 150" width="100%" role="img" aria-label="Weekly adoption and paid but skipped trend" id="week"></svg></div>
+    <div class="card"><div class="ch"><h3>Adoption by acquisition type</h3></div><div class="rings" id="rings"></div></div>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="ch"><h3>QR vs link conversion</h3></div><div id="qr"></div></div>
+    <div class="card"><div class="ch"><h3>Fleet wise view</h3><select class="sf" id="sFleetMetric" aria-label="Fleet chart metric"><option value="adp">Adoption %</option><option value="optp">Opt out %</option><option value="skipp">Skipped %</option></select></div><div class="cols" id="fleetCols"></div><div class="clab" id="fleetLab"></div></div>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="ch"><h3>Product wise adoption</h3><select class="sf" id="sProdType" aria-label="Product chart type"><option value="all">All types</option><option value="S">Standalone</option><option value="BN">Bundle, all new</option><option value="BE">Bundle with existing</option></select></div><div id="prodBars"></div></div>
+    <div class="card"><div class="ch"><h3>Circle wise adoption</h3><span style="display:flex;gap:6px"><select class="sf" id="sCircleZone" aria-label="Circle chart zone"><option value="all">All zones</option><option>North</option><option>South</option><option>East</option><option>West</option></select><select class="sf" id="sCircleView" aria-label="Circle chart view"><option value="tb3">Top and bottom 3</option><option value="t5">Top 5</option><option value="b5">Bottom 5</option><option value="all">All circles</option></select></span></div><div id="circleBars"></div></div>
+  </div>
+
+  <div class="sec">Detailed data</div>
+  <p class="note" style="margin:0 0 8px">All tables follow the filters at the top and use the same columns. Click a column name to sort. Download CSV takes the rows as shown.</p>
+  <div class="card" style="margin-bottom:10px"><div class="ch"><h3>Product wise performance</h3><span style="display:flex;gap:6px"><select class="sf" id="tProdType" aria-label="Product table type"><option value="all">All types</option><option value="S">Standalone</option><option value="BN">Bundle, all new</option><option value="BE">Bundle with existing</option></select><button class="btn" data-dl="product">Download CSV</button></span></div><div class="tw"><table class="dt" id="t_product"></table></div></div>
+  <div class="card" style="margin-bottom:10px"><div class="ch"><h3>Fleet wise performance</h3><button class="btn" data-dl="fleet">Download CSV</button></div><div class="tw"><table class="dt" id="t_fleet"></table></div><p class="note">In Tableau, click a fleet to drill down to circle, team leader and agent.</p></div>
+  <div class="card" style="margin-bottom:10px"><div class="ch"><h3>Circle wise performance</h3><span style="display:flex;gap:6px"><select class="sf" id="tCircleZone" aria-label="Circle table zone"><option value="all">All zones</option><option>North</option><option>South</option><option>East</option><option>West</option></select><button class="btn" data-dl="circle">Download CSV</button></span></div><div class="tw"><table class="dt" id="t_circle"></table></div></div>
+
+  <div class="card">
+    <div class="ch"><h3>Column definitions</h3></div>
+    <div class="tw"><table class="def" id="defs"></table></div>
+  </div>
+</div>
+
+<script>
+/* ---------- sample data model ---------- */
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+const rand=rng(20261214);
+const MONTHS=['Jul 2026','Aug 2026','Sep 2026','Oct 2026','Nov 2026','Dec 2026 MTD'];
+const MSHORT=['Jul','Aug','Sep','Oct','Nov','Dec MTD'];
+const mGrow=[0.80,0.84,0.88,0.92,0.93,1.0],mAp=[-0.12,-0.09,-0.06,-0.035,-0.018,0],mOff=[-0.06,-0.045,-0.03,-0.02,-0.01,0];
+const TYPES={S:'Standalone',BN:'Bundle, all new',BE:'Bundle with existing'};
+const PRODUCTS=[
+ {id:'wifi_s',name:'Wi‑Fi (Standalone)',type:'S',w:.19,el:1,adj:-.01},
+ {id:'pp_s',name:'Postpaid (Standalone)',type:'S',w:.12,el:0,adj:0,noOffer:true},
+ {id:'eb_s',name:'Wi‑Fi second connection (EB + EB)',type:'S',w:.04,el:.75,adj:-.08},
+ {id:'ap_s',name:'New standalone, customer on AutoPay',type:'S',w:.06,el:1,adj:-.03},
+ {id:'home_n',name:'New Home or OAP (Bundle, all new)',type:'BN',w:.39,el:1,adj:.06},
+ {id:'wifi_e',name:'Wi‑Fi (Bundle with existing)',type:'BE',w:.05,el:.8,adj:-.01},
+ {id:'iptv_e',name:'IPTV (Bundle with existing)',type:'BE',w:.04,el:.75,adj:-.04},
+ {id:'mesh_e',name:'Mesh (Bundle with existing)',type:'BE',w:.03,el:.75,adj:-.06},
+ {id:'pp_e',name:'Postpaid (Bundle with existing)',type:'BE',w:.05,el:.8,adj:-.02},
+ {id:'dth_e',name:'DTH (Bundle with existing)',type:'BE',w:.03,el:.75,adj:-.07}];
+const FLEETS=[['XFE',.42,.03],['CRO',.21,.01],['HDO',.15,-.01],['MR',.14,-.05],['DTH',.08,-.04]];
+const CIRCLES=[['Karnataka','South',665,69],['Delhi NCR','North',1052,66],['Mumbai','West',816,64],['Kerala','South',330,64],['Tamil Nadu','South',580,62],
+ ['AP and Telangana','South',740,61],['Punjab','North',300,60],['Maharashtra and Goa','West',622,58],['Kolkata','East',290,58],['Gujarat','West',504,56],
+ ['Himachal Pradesh','North',90,56],['UP West','North',420,55],['Haryana','North',419,54],['Madhya Pradesh and Chhattisgarh','West',360,53],['West Bengal','East',250,52],
+ ['Odisha','East',180,51],['Rajasthan','North',451,50],['Jammu and Kashmir','North',80,50],['Bihar and Jharkhand','East',300,48],['Assam','East',120,47],
+ ['North East','East',70,46],['UP East','North',547,46]];
+const ZONE={};CIRCLES.forEach(c=>ZONE[c[0]]=c[1]);
+const cw=CIRCLES.reduce((a,c)=>a+c[2],0);
+const MODES=[['QR',.69,.05],['Link',.31,-.11]];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const REC=[];
+MONTHS.forEach((m,mi)=>CIRCLES.forEach(([c,z,cwt,cad])=>FLEETS.forEach(([f,fw,fad])=>PRODUCTS.forEach(p=>MODES.forEach(([md,ms,mad])=>{
+  const n=0.85+rand()*0.3;
+  const acq=10000*mGrow[mi]*(cwt/cw)*fw*p.w*ms*n;
+  const elig=acq*p.el;
+  const offR=clamp(0.85+p.adj*0.6+fad*0.8+(cad-59)/220+mOff[mi]+(rand()-.5)*0.06,0.4,0.98);
+  const apR=clamp(0.75+mad+fad*0.6+p.adj+(cad-59)/160+mAp[mi]+(rand()-.5)*0.06,0.2,0.95);
+  const off=elig*offR,ap=off*apR,skip=off*(1-apR)*clamp(0.68+(rand()-.5)*0.1,0.5,0.85);
+  REC.push({mi,circle:c,zone:z,fleet:f,prod:p.id,type:p.type,noOffer:!!p.noOffer,mode:md,acq,elig,off,ap,skip});
+})))));
+const PBY={};PRODUCTS.forEach(p=>PBY[p.id]=p);
+
+/* ---------- filters ---------- */
+const F={mi:5,fleet:'all',circle:'all',type:'all',mode:'all'};
+function opt(sel,items){sel.innerHTML=items.map(([v,l,g])=>g?`<optgroup label="${l}">${g.map(([gv,gl])=>`<option value="${gv}">${gl}</option>`).join('')}</optgroup>`:`<option value="${v}">${l}</option>`).join('');}
+opt(fMonth,MONTHS.map((m,i)=>[i,m]));fMonth.value=5;
+opt(fFleet,[['all','All fleets'],...FLEETS.map(f=>[f[0],f[0]])]);
+opt(fCircle,[['all','All circles'],...[...CIRCLES].sort((a,b)=>a[0].localeCompare(b[0])).map(c=>[c[0],c[0]])]);
+opt(fType,[['all','All acquisitions'],
+ [null,'By acquisition type',[['t:S','All standalone'],['t:BN','All bundle, all new'],['t:BE','All bundle with existing']]],
+ [null,'Standalone',PRODUCTS.filter(p=>p.type==='S').map(p=>['p:'+p.id,p.name])],
+ [null,'Bundle, all new',PRODUCTS.filter(p=>p.type==='BN').map(p=>['p:'+p.id,p.name])],
+ [null,'Bundle with existing',PRODUCTS.filter(p=>p.type==='BE').map(p=>['p:'+p.id,p.name])]]);
+opt(fMode,[['all','QR and link'],['QR','QR'],['Link','Link']]);
+function match(r,f,skip){
+ if(skip!=='mi'&&r.mi!==f.mi)return false;
+ if(skip!=='fleet'&&f.fleet!=='all'&&r.fleet!==f.fleet)return false;
+ if(skip!=='circle'&&f.circle!=='all'&&r.circle!==f.circle)return false;
+ if(skip!=='type'&&f.type!=='all'){if(f.type.startsWith('t:')&&r.type!==f.type.slice(2))return false;if(f.type.startsWith('p:')&&r.prod!==f.type.slice(2))return false;}
+ if(skip!=='mode'&&f.mode!=='all'&&r.mode!==f.mode)return false;
+ return true;}
+function agg(rows){const a={acq:0,elig:0,off:0,ap:0,skip:0,qr:0,link:0,ppAcq:0};
+ rows.forEach(r=>{if(r.noOffer){a.ppAcq+=r.acq;return;}a.acq+=r.acq;a.elig+=r.elig;a.off+=r.off;a.ap+=r.ap;a.skip+=r.skip;if(r.mode==='QR')a.qr+=r.off;else a.link+=r.off;});
+ a.np=Math.max(0,a.off-a.ap-a.skip);a.adp=a.acq?a.ap/a.acq*100:0;a.optp=a.elig?(a.elig-a.off)/a.elig*100:0;a.skipp=a.off?a.skip/a.off*100:0;return a;}
+function groupBy(rows,key){const m={};rows.forEach(r=>{(m[r[key]]=m[r[key]]||[]).push(r);});const o={};Object.keys(m).forEach(k=>o[k]=agg(m[k]));return o;}
+const sel=(skip,f=F)=>REC.filter(r=>match(r,f,skip));
+
+/* ---------- helpers ---------- */
+const fmt=n=>Math.round(n).toLocaleString('en-IN');
+const p0=v=>Math.round(v)+'%';
+const band=v=>v>=62?'G':v>=55?'A':'R';
+const tc=b=>({G:'tg',A:'ta',R:'tr',B:'tb'})[b];
+const arrow=(d,good=true)=>{if(d===null)return'';const up=d>=0;const ok=good?up:!up;return `<span class="${ok?'tg':'tr'}">${up?'▲':'▼'} ${Math.abs(d).toFixed(1)} pts</span>`;};
+
+/* ---------- render ---------- */
+function renderAll(){
+ const cur=agg(sel(null));const prev=F.mi>0?agg(REC.filter(r=>match(r,{...F,mi:F.mi-1},null))):null;
+ renderActive();renderFunnel(cur,prev);renderMoM();renderLoss(cur);renderWeek(cur);renderRings();renderQR();renderFleetChart();renderProdChart();renderCircleChart();renderTables();}
+
+function renderActive(){const parts=[];if(F.fleet!=='all')parts.push('Fleet: '+F.fleet);if(F.circle!=='all')parts.push('Circle: '+F.circle);
+ if(F.type!=='all')parts.push('Acquisition: '+(F.type.startsWith('t:')?TYPES[F.type.slice(2)]:PBY[F.type.slice(2)].name));if(F.mode!=='all')parts.push('Mode: '+F.mode);
+ active.textContent=(MONTHS[F.mi])+(parts.length?' · Filtered by '+parts.join(' · '):' · No other filters applied');}
+
+function renderFunnel(c,p){
+ if(!c.acq){funnel.innerHTML=`<div class="card" style="grid-column:1/-1"><p class="empty">AutoPay is not offered on Postpaid (Standalone). ${fmt(c.ppAcq)} acquisitions in this selection, all outside the adoption numbers.</p></div>`;return;}
+ const grow=p&&p.acq?((c.acq-p.acq)/p.acq*100):null;
+ const tiles=[
+  ['Total acquisitions',fmt(c.acq),100,'#D1D1D1','',grow===null?'First month':`<span class="${grow>=0?'tg':'tr'}">${grow>=0?'▲':'▼'} ${Math.abs(grow).toFixed(1)}% vs last month</span>`],
+  ['Can get AutoPay',fmt(c.elig),c.elig/c.acq*100,'var(--B)','tb',p0(c.elig/c.acq*100)+' of acquisitions'],
+  ['Agent offered AutoPay',fmt(c.off),c.off/c.elig*100,'var(--B)','tb',p0(c.off/c.elig*100)+' of eligible '+(p?arrow(c.off/c.elig*100-p.off/p.elig*100):'')],
+  ['Acquisitions with AutoPay',fmt(c.ap),c.adp,'var(--G)','tg',p0(c.adp)+' adoption '+(p?arrow(c.adp-p.adp):''),true],
+  ['Paid but skipped AutoPay',fmt(c.skip),c.skipp,'var(--R)','tr',p0(c.skipp)+' of offered '+(p?arrow(c.skipp-p.skipp,false):'')]];
+ funnel.innerHTML=tiles.map(([l,v,w,col,cl,d,m])=>`<div class="card kpi${m?' main':''}"><div class="l">${l}</div><div class="v ${cl}">${v}</div><div class="bar"><div style="width:${Math.min(100,w)}%;background:${col}"></div></div><div class="d ${cl}">${d}</div></div>`).join('');}
+
+function renderMoM(){
+ const vals=MONTHS.map((_,i)=>agg(REC.filter(r=>match(r,{...F,mi:i},null))).adp);
+ if(!vals.some(v=>v>0)){mom.innerHTML='<text x="500" y="95" text-anchor="middle" font-size="13" fill="#8a8a8a">No AutoPay offer on this selection</text>';momDelta.textContent='';return;}
+ const lo=Math.max(0,Math.floor((Math.min(...vals)-10)/10)*10),hi=Math.min(100,Math.ceil((Math.max(...vals)+10)/10)*10);const y=v=>160-(v-lo)/(hi-lo)*140;
+ let s='';[lo,(lo+hi)/2,hi].forEach((v,k)=>s+=`<line x1="50" x2="990" y1="${y(v)}" y2="${y(v)}" stroke="${k?'#ececec':'#c2c2c2'}"/><text x="8" y="${y(v)+4}" font-size="12" fill="#5f5f5f">${Math.round(v)}%</text>`);
+ const xs=vals.map((_,i)=>110+i*165);
+ vals.forEach((v,i)=>{const on=i===F.mi;s+=`<rect x="${xs[i]-32}" y="${y(v)}" width="64" height="${160-y(v)}" rx="3" fill="${on?'#9FE1CB':'#E1F5EE'}"/>`;});
+ s+=`<polyline points="${vals.map((v,i)=>xs[i]+','+y(v)).join(' ')}" fill="none" stroke="#5DCAA5" stroke-width="2.5"/>`;
+ vals.forEach((v,i)=>{const on=i===F.mi;s+=`<circle cx="${xs[i]}" cy="${y(v)}" r="${on?5:4}" fill="${on?'#1D9E75':'#5DCAA5'}"/><text x="${xs[i]}" y="${y(v)-10}" text-anchor="middle" font-size="${on?14:12}" font-weight="${on?700:400}" fill="#1f1f1f">${Math.round(v)}%</text><text x="${xs[i]}" y="182" text-anchor="middle" font-size="12" font-weight="${on?700:400}" fill="${on?'#1f1f1f':'#5f5f5f'}">${MSHORT[i]}</text>`;});
+ mom.innerHTML=s;const d=vals[5]-vals[0];momDelta.innerHTML=`<span class="${d>=0?'tg':'tr'}">${d>=0?'+':''}${d.toFixed(0)} pts since July</span>`;}
+
+function renderLoss(c){
+ if(!c.acq){loss.innerHTML='<p class="empty">No AutoPay offer on this selection.</p>';return;}
+ const L=[['Agent did not offer',c.elig-c.off,'A','ta'],['Paid but skipped',c.skip,'R','tr'],['Not paid yet',c.np,'GR','']];const tot=L.reduce((a,b)=>a+b[1],0);
+ loss.innerHTML=`<div class="stack">${L.map(x=>`<div style="width:${x[1]/tot*100}%;background:var(--${x[2]})"></div>`).join('')}</div>`+
+ L.map(x=>`<div class="lrow"><span><span class="sq" style="background:var(--${x[2]})"></span>${x[0]}</span><b class="${x[3]}">${fmt(x[1])} · ${p0(x[1]/tot*100)}</b></div>`).join('')+
+ `<p class="note">${fmt(tot)} of ${fmt(c.elig)} eligible orders did not get AutoPay.</p>`;}
+
+function renderWeek(c){
+ weekLab.textContent=MONTHS[F.mi];
+ if(!c.acq){week.innerHTML='<text x="160" y="75" text-anchor="middle" font-size="12" fill="#8a8a8a">No AutoPay offer on this selection</text>';return;}
+ const off=[-3.2,-1.8,-0.4,0.9,2.0],a=off.map(o=>c.adp+o),k=off.map(o=>c.skipp-o*0.6);
+ const lo=Math.max(0,Math.min(...k)-8),hi=Math.min(100,Math.max(...a)+10);const x=i=>24+i*66,y=v=>128-(v-lo)/(hi-lo)*110;
+ let s=`<line x1="10" x2="310" y1="128" y2="128" stroke="#c2c2c2"/>`;
+ s+=`<polyline points="${a.map((v,i)=>x(i)+','+y(v)).join(' ')}" fill="none" stroke="#5DCAA5" stroke-width="2.5"/>`;
+ s+=`<polyline points="${k.map((v,i)=>x(i)+','+y(v)).join(' ')}" fill="none" stroke="#F09595" stroke-width="2.5" stroke-dasharray="3 4"/>`;
+ s+=`<circle cx="${x(4)}" cy="${y(a[4])}" r="4" fill="#5DCAA5"/><circle cx="${x(4)}" cy="${y(k[4])}" r="4" fill="#F09595"/>`;
+ s+=`<text x="${x(4)}" y="${y(a[4])-10}" text-anchor="end" font-size="12" font-weight="700" fill="#0F6E56">Adoption ${Math.round(a[4])}%</text><text x="${x(4)}" y="${y(k[4])-10}" text-anchor="end" font-size="12" font-weight="700" fill="#A32D2D">Skipped ${Math.round(k[4])}%</text>`;
+ ['W1','W2','W3','W4','W5'].forEach((w,i)=>s+=`<text x="${x(i)}" y="145" text-anchor="middle" font-size="11" fill="#5f5f5f">${w}</text>`);
+ week.innerHTML=s;}
+
+function renderRings(){
+ const g=groupBy(sel('type'),'type');const C=2*Math.PI*30;const curT=F.type.startsWith('t:')?F.type.slice(2):F.type.startsWith('p:')?PBY[F.type.slice(2)].type:null;
+ const sub={S:'Single product bought, like Wi‑Fi',BN:'New Home, all products new',BE:'New product added to an existing product'};
+ rings.innerHTML=['S','BN','BE'].map(t=>{const a=g[t]||agg([]);const v=a.adp;const b=band(v);
+  return `<div class="ring${curT===t?' hl':''}"><svg viewBox="0 0 80 80" width="86" role="img" aria-label="${TYPES[t]} adoption ${Math.round(v)} percent"><circle cx="40" cy="40" r="30" fill="none" stroke="#efefef" stroke-width="10"/><circle cx="40" cy="40" r="30" fill="none" stroke="var(--${b})" stroke-width="10" stroke-dasharray="${C*v/100} ${C}" transform="rotate(-90 40 40)"/><text x="40" y="45" text-anchor="middle" font-size="15" font-weight="700" fill="#1f1f1f">${Math.round(v)}%</text></svg><p style="font-weight:700;font-size:12px">${TYPES[t]}</p><p style="font-size:11px;color:#5f5f5f">${sub[t]}</p><p style="font-size:11px;color:#8a8a8a">${fmt(a.acq)} acquisitions</p></div>`;}).join('');}
+
+function renderQR(){
+ const g=groupBy(sel('mode'),'mode');const tot=(g.QR?g.QR.off:0)+(g.Link?g.Link.off:0);
+ if(!tot){qr.innerHTML='<p class="empty">No AutoPay offer on this selection.</p>';return;}
+ qr.innerHTML=[['QR','B'],['Link','A']].map(([m,b])=>{const a=g[m]||agg([]);const v=a.off?a.ap/a.off*100:0;return `<div class="hb${F.mode===m?' hl':''}" style="grid-template-columns:50px minmax(0,1fr) 42px"><span>${m}</span><div class="trk"><div style="width:${v}%;background:var(--${b})"></div></div><b class="${tc(b)}">${p0(v)}</b></div>`;}).join('')+
+ `<p class="note">AutoPay started ÷ offered, by payment mode. QR used in ${p0((g.QR?g.QR.off:0)/tot*100)} of offered orders (${fmt(g.QR?g.QR.off:0)} QR, ${fmt(g.Link?g.Link.off:0)} link).</p>`;}
+
+function renderFleetChart(){
+ const k=sFleetMetric.value;const g=groupBy(sel('fleet'),'fleet');const f=FLEETS.map(x=>x[0]).filter(n=>g[n]&&g[n].acq);
+ if(!f.length){fleetCols.innerHTML='<p class="empty" style="width:100%">No AutoPay offer on this selection.</p>';fleetLab.innerHTML='';return;}
+ f.sort((a,b)=>k==='adp'?g[b][k]-g[a][k]:g[a][k]-g[b][k]);const mx=Math.max(...f.map(n=>g[n][k]))*1.15||1;
+ fleetCols.innerHTML=f.map(n=>{const v=g[n][k];const b=k==='adp'?band(v):'B';return `<div class="c${F.fleet===n?' hl':''}" style="height:${v/mx*100}%;background:var(--${b})"><span class="${tc(b)}">${p0(v)}</span></div>`;}).join('');
+ fleetLab.innerHTML=f.map(n=>`<span style="${F.fleet===n?'font-weight:700;color:#1f1f1f':''}">${n}</span>`).join('');}
+
+function hbar(name,v,hl,b=band(v)){return `<div class="hb${hl?' hl':''}"><span title="${name}">${name}</span><div class="trk"><div style="width:${Math.min(100,v)}%;background:var(--${b})"></div></div><b class="${tc(b)}">${p0(v)}</b></div>`;}
+const SHORT={wifi_s:'Wi‑Fi (Standalone)',eb_s:'Wi‑Fi second connection',ap_s:'Standalone, on AutoPay',home_n:'New Home or OAP',wifi_e:'Wi‑Fi (with existing)',iptv_e:'IPTV (with existing)',mesh_e:'Mesh (with existing)',pp_e:'Postpaid (with existing)',dth_e:'DTH (with existing)'};
+function renderProdChart(){
+ const t=sProdType.value;const g=groupBy(sel('type'),'prod');
+ const list=PRODUCTS.filter(p=>!p.noOffer&&(t==='all'||p.type===t)&&g[p.id]&&g[p.id].acq).sort((a,b)=>g[b.id].adp-g[a.id].adp);
+ prodBars.innerHTML=list.length?list.map(p=>hbar(SHORT[p.id],g[p.id].adp,F.type==='p:'+p.id)).join(''):'<p class="empty">No AutoPay offer on this selection.</p>';}
+
+function renderCircleChart(){
+ const z=sCircleZone.value,v=sCircleView.value;const g=groupBy(sel('circle'),'circle');
+ const c=CIRCLES.map(x=>x[0]).filter(n=>g[n]&&g[n].acq&&(z==='all'||ZONE[n]===z)).sort((a,b)=>g[b].adp-g[a].adp);
+ if(!c.length){circleBars.innerHTML='<p class="empty">No AutoPay offer on this selection.</p>';return;}
+ const bar=n=>hbar(n,g[n].adp,F.circle===n);let h='';
+ if(v==='tb3'){h=`<p class="subh tg">Top 3</p>${c.slice(0,3).map(bar).join('')}<p class="subh tr" style="margin-top:10px">Bottom 3</p>${c.slice(-3).map(bar).join('')}`;}
+ else if(v==='t5')h=c.slice(0,5).map(bar).join('');else if(v==='b5')h=c.slice(-5).map(bar).join('');else h=c.map(bar).join('');
+ circleBars.innerHTML=h+`<p class="note">${c.length} circles in view${z!=='all'?' ('+z+' zone)':''}.</p>`;}
+
+/* ---------- tables ---------- */
+const COLS=[['acq','Total acquisitions'],['elig','Can get AutoPay'],['off','Agent offered'],['optp','Opt out %'],['qr','Sent by QR'],['link','Sent by link'],
+ ['ap','With AutoPay'],['adp','Adoption %'],['skip','Paid but skipped'],['skipp','Skipped %'],['np','Not paid yet']];
+const COLGROUP=`<colgroup><col style="width:250px">${COLS.map(()=>'<col>').join('')}</colgroup>`;
+const SORT={};const LAST={};
+function cell(r,k){if(k==='adp')return `<span class="pill" style="background:var(--${band(r.adp)})">${p0(r.adp)}</span>`;if(k==='optp'||k==='skipp')return p0(r[k]);return fmt(r[k]);}
+function head(first,id){return COLGROUP+`<thead><tr><th data-k="name" data-t="${id}">${first}</th>${COLS.map(([k,n])=>`<th data-k="${k}" data-t="${id}">${n}${SORT[id]&&SORT[id].k===k?(SORT[id].d>0?' ▲':' ▼'):''}</th>`).join('')}</tr></thead>`;}
+function sortRows(id,rows){const s=SORT[id];if(!s)return rows;return [...rows].sort((a,b)=>s.k==='name'?a.name.localeCompare(b.name)*s.d:(a[s.k]-b[s.k])*s.d);}
+function rowHtml(r,hl){return `<tr${hl?' class="hl"':''}><td title="${r.name}">${r.name}</td>${COLS.map(([k])=>`<td>${cell(r,k)}</td>`).join('')}</tr>`;}
+function totHtml(rows,label){const t=agg(rows);t.name=label;return `<tr class="tot"><td>${label}</td>${COLS.map(([k])=>`<td>${cell(t,k)}</td>`).join('')}</tr>`;}
+function dimTable(id,dim,names,first,label,filterFn,hlVal,skipDim){
+ const recs=sel(skipDim).filter(filterFn||(()=>true));const g=groupBy(recs,dim);
+ let rows=names.filter(n=>g[n]&&g[n].acq).map(n=>Object.assign({name:n},g[n]));rows=sortRows(id,rows);LAST[id]=rows;
+ const el=document.getElementById(id);
+ el.innerHTML=head(first,id)+'<tbody>'+(rows.length?rows.map(r=>rowHtml(r,r.name===hlVal)).join('')+totHtml(recs,label):`<tr><td colspan="${COLS.length+1}" class="empty">No AutoPay offer on this selection.</td></tr>`)+'</tbody>';}
+function prodTable(){
+ const t=tProdType.value;const recs=sel('type');const g=groupBy(recs,'prod');let html=head('Acquisition type and product','t_product')+'<tbody>';const flat=[];
+ const types=Object.keys(TYPES).filter(x=>t==='all'||x===t);
+ types.forEach(ty=>{let rows=PRODUCTS.filter(p=>p.type===ty&&g[p.id]).map(p=>Object.assign({name:p.name,id:p.id,noOffer:p.noOffer},g[p.id]));
+  rows=sortRows('t_product',rows);if(!rows.length)return;html+=`<tr class="grp"><td colspan="${COLS.length+1}">${TYPES[ty]}</td></tr>`;
+  rows.forEach(r=>{const hl=F.type==='p:'+r.id||F.type==='t:'+ty;
+   if(r.noOffer){html+=`<tr class="na${hl?' hl':''}"><td>${r.name}</td><td>${fmt(r.ppAcq)}</td><td colspan="${COLS.length-1}" style="text-align:left">AutoPay not offered, left out of totals</td></tr>`;return;}
+   flat.push(r);html+=rowHtml(r,hl);});});
+ const inScope=recs.filter(r=>t==='all'||r.type===t);html+=totHtml(inScope,'Total (excl. Postpaid Standalone)')+'</tbody>';LAST.t_product=flat;t_product.innerHTML=html;}
+function renderTables(){
+ prodTable();
+ dimTable('t_fleet','fleet',FLEETS.map(f=>f[0]),'Fleet','Total',null,F.fleet,'fleet');
+ const z=tCircleZone.value;dimTable('t_circle','circle',CIRCLES.map(c=>c[0]),'Circle',z==='all'?'All India':z+' zone total',r=>z==='all'||r.zone===z,F.circle,'circle');
+ document.querySelectorAll('table.dt th').forEach(th=>th.onclick=()=>{const id=th.dataset.t,k=th.dataset.k;SORT[id]={k,d:SORT[id]&&SORT[id].k===k?-SORT[id].d:(k==='name'?1:-1)};renderTables();});}
+document.querySelectorAll('[data-dl]').forEach(b=>b.onclick=()=>{
+ const rows=LAST['t_'+b.dataset.dl]||[];const hd=['Name',...COLS.map(c=>c[1])];
+ const csv=[hd,...rows.map(r=>[r.name,...COLS.map(([k])=>Math.round(r[k]))])].map(a=>a.map(v=>`"${v}"`).join(',')).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=`autopay_${b.dataset.dl}.csv`;a.click();});
+
+const DEFS=[['Total acquisitions','New orders created on eCAF, excluding Postpaid (Standalone)'],['Can get AutoPay','Acquisitions where the AutoPay offer can be shown (leaves out accounts already on AutoPay)'],
+['Agent offered','Orders where the agent kept AutoPay ON and sent the QR or link with the mandate'],['Opt out %','(Can get AutoPay minus Agent offered) ÷ Can get AutoPay'],
+['Sent by QR / Sent by link','Agent offered orders split by payment mode'],['With AutoPay','Customer paid and the AutoPay mandate is set up'],
+['Adoption %','With AutoPay ÷ Total acquisitions'],['Paid but skipped','Customer paid but did not finish the mandate step in the UPI app'],
+['Skipped %','Paid but skipped ÷ Agent offered'],['Not paid yet','Agent offered minus With AutoPay minus Paid but skipped'],
+['Acquisition type','Standalone: one product bought on its own. Bundle, all new: new Home or OAP with all products new. Bundle with existing: a new product added to an existing product to make or grow a Home']];
+defs.innerHTML='<tr><th style="width:250px">Column</th><th>Definition</th></tr>'+DEFS.map(d=>`<tr><td><b>${d[0]}</b></td><td>${d[1]}</td></tr>`).join('');
+
+/* ---------- events ---------- */
+fMonth.onchange=()=>{F.mi=+fMonth.value;renderAll();};
+fFleet.onchange=()=>{F.fleet=fFleet.value;renderAll();};
+fCircle.onchange=()=>{F.circle=fCircle.value;renderAll();};
+fType.onchange=()=>{F.type=fType.value;renderAll();};
+fMode.onchange=()=>{F.mode=fMode.value;renderAll();};
+reset.onclick=()=>{Object.assign(F,{mi:5,fleet:'all',circle:'all',type:'all',mode:'all'});fMonth.value=5;fFleet.value='all';fCircle.value='all';fType.value='all';fMode.value='all';renderAll();};
+sFleetMetric.onchange=renderFleetChart;sProdType.onchange=renderProdChart;sCircleZone.onchange=renderCircleChart;sCircleView.onchange=renderCircleChart;
+tProdType.onchange=renderTables;tCircleZone.onchange=renderTables;
+renderAll();
+</script>
+</body>
+</html>
