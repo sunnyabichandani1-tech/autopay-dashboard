@@ -76,15 +76,32 @@ table.def td,table.def th{padding:7px 8px;border-bottom:1px solid var(--hair);fo
 table.def th{color:var(--sub);background:#fafafa}
 @media (max-width:1000px){.g5{grid-template-columns:repeat(3,minmax(0,1fr))}.g3,.g2{grid-template-columns:1fr}}
 @media (max-width:600px){.wrap{padding:12px 16px 30px}.g5{grid-template-columns:repeat(2,minmax(0,1fr))}.top{padding:10px 16px}.top .tag{margin-left:0}.fl,.fl.wide{min-width:0;flex:1 1 140px}.hb{grid-template-columns:120px minmax(0,1fr) 40px}}
+.hlink{font-size:13px;color:var(--tb);text-decoration:underline;margin-left:6px}.hlink:hover{color:var(--ink)}
+.tabs{display:flex;gap:4px;margin-left:16px}
+.tab{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:4px;padding:5px 14px;cursor:pointer;color:var(--sub)}
+.tab.on{color:#fff;background:var(--ink);border-color:var(--ink);font-weight:700}
+.req{width:100%;border-collapse:collapse}
+.req td,.req th{padding:7px 8px;border-bottom:1px solid var(--hair);font-size:12px;text-align:left;vertical-align:top}
+.req th{color:var(--sub);background:#fafafa;font-weight:700}
+.req tr.grp td{background:#f2f2f2;font-weight:700}
+.tagm{display:inline-block;font-size:11px;font-weight:700;padding:1px 6px;border-radius:3px;white-space:nowrap}
+.must{background:var(--G);color:var(--tg)}.good{background:var(--B);color:var(--tb)}.chk{background:var(--A);color:var(--ta)}
+code{font-family:Consolas,Menlo,monospace;font-size:11.5px;background:#f2f2f2;padding:1px 4px;border-radius:3px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.steps .card b{display:block;font-size:13px;margin-bottom:4px}
+.steps .card p{margin:0;font-size:12px;color:var(--sub)}
+.lrow span{padding-right:12px}
+@media (max-width:1000px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.tabs{margin-left:0}}
 </style>
 </head>
 <body>
 <div class="top">
   <span class="logo">eCAF Analytics</span>
   <h1>AutoPay on eCAF dashboard</h1>
+  <a class="hlink" id="pageLink" href="#data">Data points required</a>
   <span class="tag">Prototype · Sample data</span>
 </div>
-<div class="wrap">
+<div class="wrap" id="page_dash">
 
   <div class="filters">
     <div class="fl"><label for="fMonth">Month</label><select id="fMonth"></select></div>
@@ -118,14 +135,14 @@ table.def th{color:var(--sub);background:#fafafa}
   </div>
   <div class="g2">
     <div class="card"><div class="ch"><h3>Product wise adoption</h3><select class="sf" id="sProdType" aria-label="Product chart type"><option value="all">All types</option><option value="S">Standalone</option><option value="BN">Bundle, all new</option><option value="BE">Bundle with existing</option></select></div><div id="prodBars"></div></div>
-    <div class="card"><div class="ch"><h3>Circle wise adoption</h3><span style="display:flex;gap:6px"><select class="sf" id="sCircleZone" aria-label="Circle chart zone"><option value="all">All zones</option><option>North</option><option>South</option><option>East</option><option>West</option></select><select class="sf" id="sCircleView" aria-label="Circle chart view"><option value="tb3">Top and bottom 3</option><option value="t5">Top 5</option><option value="b5">Bottom 5</option><option value="all">All circles</option></select></span></div><div id="circleBars"></div></div>
+    <div class="card"><div class="ch"><h3>Circle wise adoption</h3><span style="display:flex;gap:6px"><select class="sf" id="sCircleView" aria-label="Circle chart view"><option value="tb3">Top and bottom 3</option><option value="t5">Top 5</option><option value="b5">Bottom 5</option><option value="all">All circles</option></select></span></div><div id="circleBars"></div></div>
   </div>
 
   <div class="sec">Detailed data</div>
   <p class="note" style="margin:0 0 8px">All tables follow the filters at the top and use the same columns. Click a column name to sort. Download CSV takes the rows as shown.</p>
   <div class="card" style="margin-bottom:10px"><div class="ch"><h3>Product wise performance</h3><span style="display:flex;gap:6px"><select class="sf" id="tProdType" aria-label="Product table type"><option value="all">All types</option><option value="S">Standalone</option><option value="BN">Bundle, all new</option><option value="BE">Bundle with existing</option></select><button class="btn" data-dl="product">Download CSV</button></span></div><div class="tw"><table class="dt" id="t_product"></table></div></div>
   <div class="card" style="margin-bottom:10px"><div class="ch"><h3>Fleet wise performance</h3><button class="btn" data-dl="fleet">Download CSV</button></div><div class="tw"><table class="dt" id="t_fleet"></table></div><p class="note">In Tableau, click a fleet to drill down to circle, team leader and agent.</p></div>
-  <div class="card" style="margin-bottom:10px"><div class="ch"><h3>Circle wise performance</h3><span style="display:flex;gap:6px"><select class="sf" id="tCircleZone" aria-label="Circle table zone"><option value="all">All zones</option><option>North</option><option>South</option><option>East</option><option>West</option></select><button class="btn" data-dl="circle">Download CSV</button></span></div><div class="tw"><table class="dt" id="t_circle"></table></div></div>
+  <div class="card" style="margin-bottom:10px"><div class="ch"><h3>Circle wise performance</h3><span style="display:flex;gap:6px"><button class="btn" data-dl="circle">Download CSV</button></span></div><div class="tw"><table class="dt" id="t_circle"></table></div></div>
 
   <div class="card">
     <div class="ch"><h3>Column definitions</h3></div>
@@ -133,6 +150,99 @@ table.def th{color:var(--sub);background:#fafafa}
   </div>
 </div>
 
+<div class="wrap" id="page_data" hidden>
+  <div class="def"><b>What we need from engineering:</b> the columns below for every eCAF order, one row per product in the order. Analytics will load them into the local data mart, refresh daily from the AutoPay launch date, and work out every KPI on the dashboard using the rules further down.</div>
+
+  <div class="sec">Data points needed</div>
+  <div class="card tw">
+    <table class="req" style="min-width:900px">
+      <tr><th style="width:40px">#</th><th style="width:250px">Data point</th><th style="width:250px">Example values</th><th style="width:160px">Source</th><th>Used for</th></tr>
+      <tr class="grp"><td colspan="5">Order details</td></tr>
+      <tr><td>1</td><td><b>Order ID</b></td><td>ECAF20261214001</td><td>eCAF</td><td>Count of acquisitions, link to all other data</td></tr>
+      <tr><td>2</td><td><b>Order line ID</b></td><td>ECAF20261214001‑02</td><td>eCAF</td><td>One row per product in a bundle order</td></tr>
+      <tr><td>3</td><td><b>Order date and time</b></td><td>14 Dec 2026, 11:32</td><td>eCAF</td><td>Month filter, MTD vs LMTD, monthly and weekly trend</td></tr>
+      <tr><td>4</td><td><b>Order type</b></td><td>New acquisition, Plan change, Shift</td><td>eCAF</td><td>Keep only new acquisitions</td></tr>
+      <tr><td>5</td><td><b>Order status</b></td><td>Created, Paid, Cancelled</td><td>eCAF</td><td>Not paid yet, leave out cancelled orders</td></tr>
+      <tr><td>6</td><td><b>Product bought</b></td><td>Wi‑Fi, Postpaid, IPTV, Mesh, Secondary Mesh, DTH</td><td>eCAF</td><td>Product filter, product views</td></tr>
+      <tr><td>7</td><td><b>Acquisition type</b></td><td>Standalone, Bundle all new, Bundle with existing</td><td>eCAF</td><td>Acquisition type filter and views</td></tr>
+      <tr><td>8</td><td><b>Home or bundle ID</b></td><td>HOME55667</td><td>eCAF</td><td>Group products of one bundle</td></tr>
+      <tr><td>9</td><td><b>Billing account ID</b></td><td>BA 7654321</td><td>Billing</td><td>Link the AutoPay mandate to the order</td></tr>
+      <tr><td>10</td><td><b>Customer type</b></td><td>B2C, B2B, LCO</td><td>eCAF</td><td>Leave out B2B and LCO (not in scope)</td></tr>
+      <tr class="grp"><td colspan="5">Who sold it and where</td></tr>
+      <tr><td>11</td><td><b>Agent ID</b></td><td>A10293</td><td>eCAF</td><td>Agent drill down</td></tr>
+      <tr><td>12</td><td><b>Agent name</b></td><td>Rahul Sharma</td><td>Agent master</td><td>Agent drill down</td></tr>
+      <tr><td>13</td><td><b>Fleet (on order date)</b></td><td>XFE, CRO, HDO, MR, DTH</td><td>Agent master</td><td>Fleet filter, fleet chart and table</td></tr>
+      <tr><td>14</td><td><b>Team leader ID and name</b></td><td>TL4411, Amit Verma</td><td>Agent master</td><td>Team leader drill down</td></tr>
+      <tr><td>15</td><td><b>Circle</b></td><td>Karnataka, Delhi NCR</td><td>eCAF</td><td>Circle filter, circle chart and table</td></tr>
+      <tr class="grp"><td colspan="5">AutoPay on eCAF</td></tr>
+      <tr><td>16</td><td><b>Customer already on AutoPay</b></td><td>Yes / No</td><td>AutoPay manager</td><td>Can get AutoPay</td></tr>
+      <tr><td>17</td><td><b>AutoPay offer shown on eCAF</b></td><td>Yes / No</td><td>eCAF</td><td>Can get AutoPay, Opt out %</td></tr>
+      <tr><td>18</td><td><b>AutoPay toggle (final state)</b></td><td>On / Off</td><td>eCAF</td><td>Agent offered, Opt out %, Agent did not offer</td></tr>
+      <tr><td>19</td><td><b>Payment mode</b></td><td>QR / Link</td><td>eCAF</td><td>QR or link filter, QR vs link, Sent by QR / link</td></tr>
+      <tr><td>20</td><td><b>Payment request ID (QR or link ID)</b></td><td>PR998877</td><td>eCAF / payment gateway</td><td>Link payment data to the order</td></tr>
+      <tr><td>21</td><td><b>Order sent with mandate</b></td><td>Yes / No</td><td>eCAF / payment gateway</td><td>Agent offered</td></tr>
+      <tr class="grp"><td colspan="5">Payment and AutoPay result</td></tr>
+      <tr><td>22</td><td><b>Payment status</b></td><td>Success, Failed, Pending</td><td>Payment gateway</td><td>Paid but skipped, Not paid yet</td></tr>
+      <tr><td>23</td><td><b>Payment date</b></td><td>14 Dec 2026</td><td>Payment gateway</td><td>Payment checks by date</td></tr>
+      <tr><td>24</td><td><b>AutoPay enabled</b></td><td>Yes / No</td><td>Payment gateway / AutoPay manager</td><td>With AutoPay, Adoption %, Paid but skipped</td></tr>
+      <tr><td>25</td><td><b>AutoPay enabled source</b></td><td>eCAF QR, eCAF link, Other</td><td>AutoPay manager</td><td>Count only AutoPay that came from eCAF</td></tr>
+      <tr><td>26</td><td><b>AutoPay enabled date</b></td><td>14 Dec 2026</td><td>AutoPay manager</td><td>Trend, time from order to AutoPay</td></tr>
+      <tr><td>27</td><td><b>Mandate ID</b></td><td>MD445566</td><td>Payment gateway</td><td>Check one mandate per billing account</td></tr>
+    </table>
+  </div>
+
+  <div class="sec">How analytics will work out the KPIs</div>
+  <div class="card tw">
+    <table class="req" style="min-width:800px">
+      <tr><th style="width:200px">KPI</th><th>Rule (numbers in brackets are the data points above)</th></tr>
+      <tr><td><b>Total acquisitions</b></td><td>Count of Order IDs (1) where Order type = New acquisition (4), Customer type = B2C (10), Order status is not Cancelled (5), leaving out Postpaid bought as Standalone (6, 7)</td></tr>
+      <tr><td><b>Can get AutoPay</b></td><td>Total acquisitions where AutoPay offer shown = Yes (17) and Customer already on AutoPay = No (16)</td></tr>
+      <tr><td><b>Agent offered</b></td><td>Can get AutoPay where AutoPay toggle = On (18) and Order sent with mandate = Yes (21)</td></tr>
+      <tr><td><b>Opt out % (Agent did not offer)</b></td><td>(Can get AutoPay minus Agent offered) ÷ Can get AutoPay</td></tr>
+      <tr><td><b>Sent by QR / Sent by link</b></td><td>Agent offered, split by Payment mode (19)</td></tr>
+      <tr><td><b>With AutoPay</b></td><td>Agent offered where AutoPay enabled = Yes (24) and AutoPay enabled source is eCAF QR or eCAF link (25), matched on Billing account ID (9)</td></tr>
+      <tr><td><b>Adoption %</b></td><td>With AutoPay ÷ Total acquisitions</td></tr>
+      <tr><td><b>Paid but skipped</b></td><td>Agent offered where Payment status = Success (22) and AutoPay enabled = No (24)</td></tr>
+      <tr><td><b>Skipped %</b></td><td>Paid but skipped ÷ Agent offered</td></tr>
+      <tr><td><b>Not paid yet</b></td><td>Agent offered where Payment status is Failed or Pending (22)</td></tr>
+      <tr><td><b>vs last month (MTD vs LMTD)</b></td><td>Same KPI for the same days of last month, using Order date (3)</td></tr>
+      <tr><td><b>Monthly and weekly trend</b></td><td>Adoption % grouped by month and by week of Order date (3)</td></tr>
+      <tr><td><b>Product views</b></td><td>All KPIs grouped by Product bought (6), counted on Order line ID (2)</td></tr>
+      <tr><td><b>Acquisition type views</b></td><td>All KPIs grouped by Acquisition type (7)</td></tr>
+      <tr><td><b>Fleet and circle views</b></td><td>All KPIs grouped by Fleet (13) and Circle (15)</td></tr>
+      <tr><td><b>Drill down</b></td><td>All KPIs grouped by Team leader (14) and Agent (11, 12)</td></tr>
+    </table>
+  </div>
+
+  <div class="sec">Dashboard coverage check</div>
+  <div class="card tw">
+    <table class="req" style="min-width:800px">
+      <tr><th style="width:260px">Dashboard section</th><th>Data points used</th><th style="width:100px">Covered</th></tr>
+      <tr><td><b>Filters</b> (Month, Fleet, Circle, Acquisition type and product, QR or link)</td><td>3, 13, 15, 6, 7, 19</td><td class="tg"><b>Yes</b></td></tr>
+      <tr><td><b>Funnel overview</b> (5 tiles and vs last month)</td><td>1, 3, 4, 5, 6, 7, 9, 10, 16, 17, 18, 21, 22, 24, 25</td><td class="tg"><b>Yes</b></td></tr>
+      <tr><td><b>Month on month adoption</b></td><td>Funnel data points + 3</td><td class="tg"><b>Yes</b></td></tr>
+      <tr><td><b>Where we lose customers</b></td><td>17, 18, 21, 22, 24</td><td class="tg"><b>Yes</b></td></tr>
+      <tr><td><b>Weekly trend</b></td><td>3, 22, 24</td><td class="tg"><b>Yes</b></td></tr>
+      <tr><td><b>Adoption by acquisition type</b></td><td>7 + funnel data points</td><td class="tg"><b>Yes</b></td></tr>
+      <tr><td><b>QR vs link conversion</b></td><td>19, 21, 24</td><td class="tg"><b>Yes</b></td></tr>
+      <tr><td><b>Fleet wise view</b> (Adoption, Opt out, Skipped)</td><td>13 + funnel data points</td><td class="tg"><b>Yes</b></td></tr>
+      <tr><td><b>Product wise adoption</b></td><td>2, 6, 7 + funnel data points</td><td class="tg"><b>Yes</b></td></tr>
+      <tr><td><b>Circle wise adoption</b></td><td>15 + funnel data points</td><td class="tg"><b>Yes</b></td></tr>
+      <tr><td><b>Detailed tables</b> (product, fleet, circle)</td><td>All data points 1 to 27</td><td class="tg"><b>Yes</b></td></tr>
+      <tr><td><b>Drill down to team leader and agent</b></td><td>11, 12, 14</td><td class="tg"><b>Yes</b></td></tr>
+    </table>
+  </div>
+
+  <div class="sec">Points to confirm with engineering</div>
+  <div class="card">
+    <div class="lrow"><span>Can the payment gateway tell us that the customer paid but did not enable AutoPay?</span><b class="ta">To confirm</b></div>
+    <div class="lrow"><span>Does eCAF save the AutoPay offer shown and the toggle state (On / Off) for each order?</span><b class="ta">To confirm</b></div>
+    <div class="lrow"><span>If an order has more than one QR or link (for example, a new QR after AutoPay is turned off), should we use the last one?</span><b class="ta">To confirm</b></div>
+    <div class="lrow"><span>Can "Not paid yet" come from order status, as QR or link expiry is not tracked?</span><b class="ta">To confirm</b></div>
+    <div class="lrow"><span>Is acquisition type saved on the order, or should analytics work it out from the customer's existing accounts?</span><b class="ta">To confirm</b></div>
+    <div class="lrow" style="border:0"><span>Should cancelled orders be left out of total acquisitions?</span><b class="ta">To confirm</b></div>
+  </div>
+</div>
 <script>
 /* ---------- sample data model ---------- */
 function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
@@ -284,7 +394,7 @@ function renderProdChart(){
  prodBars.innerHTML=list.length?list.map(p=>hbar(SHORT[p.id],g[p.id].adp,F.type==='p:'+p.id)).join(''):'<p class="empty">No AutoPay offer on this selection.</p>';}
 
 function renderCircleChart(){
- const z=sCircleZone.value,v=sCircleView.value;const g=groupBy(sel('circle'),'circle');
+ const z='all',v=sCircleView.value;const g=groupBy(sel('circle'),'circle');
  const c=CIRCLES.map(x=>x[0]).filter(n=>g[n]&&g[n].acq&&(z==='all'||ZONE[n]===z)).sort((a,b)=>g[b].adp-g[a].adp);
  if(!c.length){circleBars.innerHTML='<p class="empty">No AutoPay offer on this selection.</p>';return;}
  const bar=n=>hbar(n,g[n].adp,F.circle===n);let h='';
@@ -319,7 +429,7 @@ function prodTable(){
 function renderTables(){
  prodTable();
  dimTable('t_fleet','fleet',FLEETS.map(f=>f[0]),'Fleet','Total',null,F.fleet,'fleet');
- const z=tCircleZone.value;dimTable('t_circle','circle',CIRCLES.map(c=>c[0]),'Circle',z==='all'?'All India':z+' zone total',r=>z==='all'||r.zone===z,F.circle,'circle');
+ const z='all';dimTable('t_circle','circle',CIRCLES.map(c=>c[0]),'Circle',z==='all'?'All India':z+' zone total',r=>z==='all'||r.zone===z,F.circle,'circle');
  document.querySelectorAll('table.dt th').forEach(th=>th.onclick=()=>{const id=th.dataset.t,k=th.dataset.k;SORT[id]={k,d:SORT[id]&&SORT[id].k===k?-SORT[id].d:(k==='name'?1:-1)};renderTables();});}
 document.querySelectorAll('[data-dl]').forEach(b=>b.onclick=()=>{
  const rows=LAST['t_'+b.dataset.dl]||[];const hd=['Name',...COLS.map(c=>c[1])];
@@ -341,9 +451,12 @@ fCircle.onchange=()=>{F.circle=fCircle.value;renderAll();};
 fType.onchange=()=>{F.type=fType.value;renderAll();};
 fMode.onchange=()=>{F.mode=fMode.value;renderAll();};
 reset.onclick=()=>{Object.assign(F,{mi:5,fleet:'all',circle:'all',type:'all',mode:'all'});fMonth.value=5;fFleet.value='all';fCircle.value='all';fType.value='all';fMode.value='all';renderAll();};
-sFleetMetric.onchange=renderFleetChart;sProdType.onchange=renderProdChart;sCircleZone.onchange=renderCircleChart;sCircleView.onchange=renderCircleChart;
-tProdType.onchange=renderTables;tCircleZone.onchange=renderTables;
+sFleetMetric.onchange=renderFleetChart;sProdType.onchange=renderProdChart;sCircleView.onchange=renderCircleChart;
+tProdType.onchange=renderTables;
 renderAll();
+function showPage(p){page_dash.hidden=p!=='dash';page_data.hidden=p!=='data';pageLink.textContent=p==='data'?'Back to dashboard':'Data points required';pageLink.setAttribute('href',p==='data'?'#':'#data');window.scrollTo(0,0);}
+pageLink.onclick=e=>{e.preventDefault();const p=page_data.hidden?'data':'dash';history.replaceState(null,'',p==='data'?'#data':location.pathname);showPage(p);};
+if(location.hash==='#data')showPage('data');
 </script>
 </body>
 </html>
